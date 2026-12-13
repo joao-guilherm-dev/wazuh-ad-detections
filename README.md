@@ -1,0 +1,1 @@
+# wazuh-ad-detections
