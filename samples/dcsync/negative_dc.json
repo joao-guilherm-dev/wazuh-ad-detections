@@ -1,0 +1,10 @@
+{
+  "EventID": 4662,
+  "Channel": "Security",
+  "SubjectUserName": "DC01$",
+  "Properties": "%%7688 {1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}",
+  "_meta": {
+    "detection": "dcsync",
+    "should_fire": false
+  }
+}

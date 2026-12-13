@@ -1,0 +1,8 @@
+{
+  "EventID": 1102,
+  "Channel": "Security",
+  "_meta": {
+    "detection": "security_log_cleared",
+    "should_fire": true
+  }
+}

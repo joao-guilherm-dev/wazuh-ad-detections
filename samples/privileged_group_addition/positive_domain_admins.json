@@ -1,0 +1,11 @@
+{
+  "EventID": 4728,
+  "Channel": "Security",
+  "TargetUserName": "Domain Admins",
+  "TargetSid": "S-1-5-21-1111111111-2222222222-3333333333-512",
+  "MemberName": "CN=attacker,CN=Users,DC=lab,DC=local",
+  "_meta": {
+    "detection": "privileged_group_addition",
+    "should_fire": true
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "EventID": 4769,
+  "Channel": "Security",
+  "ServiceName": "svc_sql",
+  "TargetUserName": "svc_sql@LAB.LOCAL",
+  "TicketEncryptionType": "0x17",
+  "TicketOptions": "0x40810000",
+  "Status": "0x0",
+  "_meta": {
+    "detection": "kerberoasting",
+    "should_fire": true
+  }
+}

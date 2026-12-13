@@ -1,0 +1,11 @@
+# Maps each detection to the Wazuh local rule id that should fire for it.
+# Used by run_logtest.py to assert the real Wazuh engine triggers the right rule.
+kerberoasting: 100010
+asrep_roasting: 100011
+dcsync: 100012
+privileged_group_addition: 100013
+guest_account_enabled: 100014
+security_log_cleared: 100015
+suspicious_scheduled_task: 100016
+powershell_encoded_command: 100017
+domain_recon: 100018

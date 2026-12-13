@@ -1,0 +1,10 @@
+{
+  "EventID": 1,
+  "Channel": "Microsoft-Windows-Sysmon/Operational",
+  "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+  "CommandLine": "powershell.exe -File C:\\scripts\\backup.ps1",
+  "_meta": {
+    "detection": "powershell_encoded_command",
+    "should_fire": false
+  }
+}

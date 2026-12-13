@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  detections:
+    name: Detection logic + Sigma validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Generate sample events
+        run: python tests/make_samples.py
+      - name: Test detection logic against sample events
+        working-directory: tests
+        run: python -m pytest -q
+      - name: Validate Sigma rules (parse, MITRE tags, compile)
+        run: python tests/validate_sigma.py
+
+  wazuh-logtest:
+    name: Real Wazuh engine (wazuh-logtest)
+    runs-on: ubuntu-latest
+    container:
+      image: wazuh/wazuh-manager:4.14.9
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install custom rules
+        run: |
+          cp rules/wazuh/local_rules.xml /var/ossec/etc/rules/local_rules.xml
+          chown wazuh:wazuh /var/ossec/etc/rules/local_rules.xml
+      - name: Start Wazuh analysis engine
+        run: |
+          /var/ossec/bin/wazuh-control start
+          for i in $(seq 1 30); do
+            if /var/ossec/bin/wazuh-control status | grep -q "wazuh-analysisd is running"; then
+              echo "analysisd is up"; break
+            fi
+            sleep 2
+          done
+          /var/ossec/bin/wazuh-control status
+      - name: Run wazuh-logtest against every sample
+        run: /var/ossec/framework/python/bin/python3 tests/run_logtest.py

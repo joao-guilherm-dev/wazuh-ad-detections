@@ -1,0 +1,10 @@
+{
+  "EventID": 4698,
+  "Channel": "Security",
+  "TaskName": "\\Updater",
+  "TaskContent": "<Exec><Command>C:\\Users\\bob\\AppData\\Local\\Temp\\x.exe</Command></Exec>",
+  "_meta": {
+    "detection": "suspicious_scheduled_task",
+    "should_fire": true
+  }
+}

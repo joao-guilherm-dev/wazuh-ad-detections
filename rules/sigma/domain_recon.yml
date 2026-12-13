@@ -1,0 +1,35 @@
+title: Active Directory Reconnaissance Commands
+id: 7b3a1e42-0c21-4a4e-9c11-0d9a7b1c0009
+status: experimental
+description: >
+  Detects built-in discovery commands used to enumerate domain groups, users and
+  domain controllers from a host (net group, net user /domain, nltest /dclist).
+references:
+  - https://attack.mitre.org/techniques/T1087/002/
+author: Joao Guilherme (joao-guilherm-dev)
+date: 2026-12-13
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_netgroup:
+    CommandLine|contains|all:
+      - 'net'
+      - 'group'
+      - '/domain'
+  selection_netuser:
+    CommandLine|contains|all:
+      - 'net'
+      - 'user'
+      - '/domain'
+  selection_nltest:
+    CommandLine|contains: 'nltest'
+    CommandLine|contains|all:
+      - '/dclist'
+  condition: 1 of selection_*
+falsepositives:
+  - Administrators running inventory scripts (baseline known admin hosts).
+level: medium
+tags:
+  - attack.discovery
+  - attack.t1087.002

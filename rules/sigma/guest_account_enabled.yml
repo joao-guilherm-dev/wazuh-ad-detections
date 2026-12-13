@@ -1,0 +1,24 @@
+title: Guest Account Enabled
+id: 7b3a1e42-0c21-4a4e-9c11-0d9a7b1c0005
+status: experimental
+description: >
+  Detects the built-in Guest account (RID 501) being enabled (4722). Attackers
+  re-enable Guest for stealthy, low-privilege persistence.
+references:
+  - https://attack.mitre.org/techniques/T1078/001/
+author: Joao Guilherme (joao-guilherm-dev)
+date: 2026-12-13
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4722
+    TargetSid|endswith: '-501'
+  condition: selection
+falsepositives:
+  - Rare legitimate use of the Guest account (should be investigated anyway).
+level: high
+tags:
+  - attack.persistence
+  - attack.t1078.001

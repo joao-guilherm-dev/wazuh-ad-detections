@@ -1,0 +1,10 @@
+{
+  "EventID": 4698,
+  "Channel": "Security",
+  "TaskName": "\\WindowsUpdate",
+  "TaskContent": "<Exec><Command>powershell.exe</Command><Arguments>-enc SQBFAFgA</Arguments></Exec>",
+  "_meta": {
+    "detection": "suspicious_scheduled_task",
+    "should_fire": true
+  }
+}

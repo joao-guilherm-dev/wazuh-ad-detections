@@ -1,0 +1,10 @@
+{
+  "EventID": 4722,
+  "Channel": "Security",
+  "TargetUserName": "bob",
+  "TargetSid": "S-1-5-21-1111111111-2222222222-3333333333-1120",
+  "_meta": {
+    "detection": "guest_account_enabled",
+    "should_fire": false
+  }
+}

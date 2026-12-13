@@ -1,0 +1,11 @@
+{
+  "EventID": 4732,
+  "Channel": "Security",
+  "TargetUserName": "Administrators",
+  "TargetSid": "S-1-5-32-544",
+  "MemberName": "CN=attacker,CN=Users,DC=lab,DC=local",
+  "_meta": {
+    "detection": "privileged_group_addition",
+    "should_fire": true
+  }
+}

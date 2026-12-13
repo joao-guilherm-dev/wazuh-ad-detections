@@ -1,0 +1,10 @@
+{
+  "EventID": 1,
+  "Channel": "Microsoft-Windows-Sysmon/Operational",
+  "Image": "C:\\Windows\\System32\\nltest.exe",
+  "CommandLine": "nltest /dclist:lab.local",
+  "_meta": {
+    "detection": "domain_recon",
+    "should_fire": true
+  }
+}

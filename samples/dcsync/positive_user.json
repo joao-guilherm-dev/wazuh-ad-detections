@@ -1,0 +1,11 @@
+{
+  "EventID": 4662,
+  "Channel": "Security",
+  "SubjectUserName": "attacker",
+  "Properties": "%%7688 {1131f6ad-9c07-11d1-f79f-00c04fc2dcd2}",
+  "AccessMask": "0x100",
+  "_meta": {
+    "detection": "dcsync",
+    "should_fire": true
+  }
+}

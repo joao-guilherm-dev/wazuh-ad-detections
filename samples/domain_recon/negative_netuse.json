@@ -1,0 +1,10 @@
+{
+  "EventID": 1,
+  "Channel": "Microsoft-Windows-Sysmon/Operational",
+  "Image": "C:\\Windows\\System32\\net.exe",
+  "CommandLine": "net use Z: \\\\fs01\\share",
+  "_meta": {
+    "detection": "domain_recon",
+    "should_fire": false
+  }
+}

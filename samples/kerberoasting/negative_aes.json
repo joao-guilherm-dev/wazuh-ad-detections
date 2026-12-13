@@ -1,0 +1,12 @@
+{
+  "EventID": 4769,
+  "Channel": "Security",
+  "ServiceName": "svc_sql",
+  "TicketEncryptionType": "0x12",
+  "TicketOptions": "0x40810000",
+  "Status": "0x0",
+  "_meta": {
+    "detection": "kerberoasting",
+    "should_fire": false
+  }
+}

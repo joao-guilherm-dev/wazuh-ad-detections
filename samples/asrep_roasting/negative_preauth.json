@@ -1,0 +1,10 @@
+{
+  "EventID": 4768,
+  "Channel": "Security",
+  "TargetUserName": "jdoe",
+  "PreAuthType": "2",
+  "_meta": {
+    "detection": "asrep_roasting",
+    "should_fire": false
+  }
+}

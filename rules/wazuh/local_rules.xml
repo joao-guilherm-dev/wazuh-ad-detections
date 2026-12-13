@@ -1,0 +1,118 @@
+<!--
+  wazuh-ad-detections - local rules
+  Deploy to:  /var/ossec/etc/rules/local_rules.xml  (Wazuh manager, 4.14.x)
+
+  These rules match Windows events forwarded by the Wazuh agent via the
+  "eventchannel" log format, which the built-in windows_eventchannel decoder
+  parses into win.system.* and win.eventdata.* fields. Security-log rules hang
+  off the "windows" group; Sysmon rules off the "sysmon" group.
+
+  User rule id range (100000+) so they never collide with the base ruleset.
+  Levels: 12 = high, 10 = medium, 14 = critical.
+-->
+<group name="windows,ad_attacks,">
+
+  <!-- T1558.003 Kerberoasting: RC4 (0x17) TGS request for a user service account -->
+  <rule id="100010" level="12">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4769$</field>
+    <field name="win.eventdata.ticketEncryptionType">^0x17$</field>
+    <field name="win.eventdata.ticketOptions">^0x40810000$</field>
+    <field name="win.eventdata.serviceName" negate="yes" type="pcre2">\$$|^krbtgt$</field>
+    <description>Kerberoasting: RC4 service ticket requested for $(win.eventdata.serviceName)</description>
+    <mitre><id>T1558.003</id></mitre>
+    <options>no_full_log</options>
+    <group>kerberoasting,credential_access,</group>
+  </rule>
+
+  <!-- T1558.004 AS-REP Roasting: AS-REQ with pre-auth disabled -->
+  <rule id="100011" level="12">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4768$</field>
+    <field name="win.eventdata.preAuthType">^0$</field>
+    <field name="win.eventdata.targetUserName" negate="yes" type="pcre2">\$$</field>
+    <description>AS-REP Roasting: Kerberos pre-authentication disabled for $(win.eventdata.targetUserName)</description>
+    <mitre><id>T1558.004</id></mitre>
+    <options>no_full_log</options>
+    <group>asrep_roasting,credential_access,</group>
+  </rule>
+
+  <!-- T1003.006 DCSync: replication rights used by a non-DC account -->
+  <rule id="100012" level="14">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4662$</field>
+    <field name="win.eventdata.properties" type="pcre2">1131f6aa-9c07-11d1-f79f-00c04fc2dcd2|1131f6ad-9c07-11d1-f79f-00c04fc2dcd2|89e95b76-444d-4c62-991a-0facbeda640c</field>
+    <field name="win.eventdata.subjectUserName" negate="yes" type="pcre2">\$$</field>
+    <description>DCSync: directory replication rights used by $(win.eventdata.subjectUserName)</description>
+    <mitre><id>T1003.006</id></mitre>
+    <options>no_full_log</options>
+    <group>dcsync,credential_access,</group>
+  </rule>
+
+  <!-- T1098 Member added to a privileged domain group (by RID) -->
+  <rule id="100013" level="12">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID" type="pcre2">^4728$|^4732$|^4756$</field>
+    <field name="win.eventdata.targetSid" type="pcre2">-(512|519|518|520)$|^S-1-5-32-544$</field>
+    <description>Privileged group change: member added to $(win.eventdata.targetUserName)</description>
+    <mitre><id>T1098</id></mitre>
+    <options>no_full_log</options>
+    <group>privileged_group,persistence,</group>
+  </rule>
+
+  <!-- T1078.001 Guest account (RID 501) enabled -->
+  <rule id="100014" level="12">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4722$</field>
+    <field name="win.eventdata.targetSid" type="pcre2">-501$</field>
+    <description>Guest account enabled: $(win.eventdata.targetUserName)</description>
+    <mitre><id>T1078.001</id></mitre>
+    <options>no_full_log</options>
+    <group>guest_enabled,persistence,</group>
+  </rule>
+
+  <!-- T1070.001 Security event log cleared -->
+  <rule id="100015" level="12">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^1102$</field>
+    <description>Security event log was cleared</description>
+    <mitre><id>T1070.001</id></mitre>
+    <options>no_full_log</options>
+    <group>log_cleared,defense_evasion,</group>
+  </rule>
+
+  <!-- T1053.005 Suspicious scheduled task created -->
+  <rule id="100016" level="10">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4698$</field>
+    <field name="win.eventdata.taskContent" type="pcre2">(?i)\\AppData\\|\\Temp\\|\\ProgramData\\|\\Users\\Public\\|-enc |DownloadString</field>
+    <description>Suspicious scheduled task created: $(win.eventdata.taskName)</description>
+    <mitre><id>T1053.005</id></mitre>
+    <options>no_full_log</options>
+    <group>scheduled_task,persistence,</group>
+  </rule>
+
+  <!-- T1059.001 PowerShell encoded command (Sysmon Event 1) -->
+  <rule id="100017" level="10">
+    <if_group>sysmon</if_group>
+    <field name="win.system.eventID">^1$</field>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\(powershell|pwsh)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i) -enc | -encodedcommand | -ec </field>
+    <description>PowerShell encoded command executed on $(win.system.computer)</description>
+    <mitre><id>T1059.001</id></mitre>
+    <options>no_full_log</options>
+    <group>powershell_encoded,execution,</group>
+  </rule>
+
+  <!-- T1087.002 Active Directory reconnaissance (Sysmon Event 1) -->
+  <rule id="100018" level="8">
+    <if_group>sysmon</if_group>
+    <field name="win.system.eventID">^1$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)net\s+group\b.*/domain|net\s+user\b.*/domain|nltest\b.*/dclist</field>
+    <description>Active Directory reconnaissance command on $(win.system.computer)</description>
+    <mitre><id>T1087.002</id></mitre>
+    <options>no_full_log</options>
+    <group>domain_recon,discovery,</group>
+  </rule>
+
+</group>

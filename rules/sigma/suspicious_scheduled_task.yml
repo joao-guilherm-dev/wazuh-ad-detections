@@ -1,0 +1,32 @@
+title: Suspicious Scheduled Task Created
+id: 7b3a1e42-0c21-4a4e-9c11-0d9a7b1c0007
+status: experimental
+description: >
+  Detects a scheduled task (4698) whose action runs from a user-writable path
+  (AppData, Temp, ProgramData, Public) or launches an encoded PowerShell payload,
+  a common persistence and execution technique.
+references:
+  - https://attack.mitre.org/techniques/T1053/005/
+author: Joao Guilherme (joao-guilherm-dev)
+date: 2026-12-13
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4698
+  selection_path:
+    TaskContent|contains:
+      - '\AppData\'
+      - '\Temp\'
+      - '\ProgramData\'
+      - '\Users\Public\'
+      - '-enc '
+      - 'DownloadString'
+  condition: selection and selection_path
+falsepositives:
+  - Installers that stage helpers in ProgramData (baseline your environment).
+level: medium
+tags:
+  - attack.persistence
+  - attack.t1053.005

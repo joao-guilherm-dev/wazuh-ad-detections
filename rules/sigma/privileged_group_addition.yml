@@ -1,0 +1,35 @@
+title: Member Added to a Privileged Domain Group
+id: 7b3a1e42-0c21-4a4e-9c11-0d9a7b1c0004
+status: experimental
+description: >
+  Detects a member being added to a highly privileged group (Domain Admins,
+  Enterprise Admins, Schema Admins, Administrators) identified by the group RID,
+  so it works on non-English domains too.
+references:
+  - https://attack.mitre.org/techniques/T1098/
+author: Joao Guilherme (joao-guilherm-dev)
+date: 2026-12-13
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID:
+      - 4728
+      - 4732
+      - 4756
+  select_rid:
+    TargetSid|endswith:
+      - '-512'   # Domain Admins
+      - '-519'   # Enterprise Admins
+      - '-518'   # Schema Admins
+      - '-520'   # Group Policy Creator Owners
+  select_builtin:
+    TargetSid: 'S-1-5-32-544'   # Builtin Administrators
+  condition: selection and (select_rid or select_builtin)
+falsepositives:
+  - Planned administrative onboarding (correlate with a change ticket).
+level: high
+tags:
+  - attack.persistence
+  - attack.t1098

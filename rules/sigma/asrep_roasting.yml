@@ -1,0 +1,27 @@
+title: AS-REP Roasting - Kerberos Pre-Authentication Disabled
+id: 7b3a1e42-0c21-4a4e-9c11-0d9a7b1c0002
+status: experimental
+description: >
+  Detects a Kerberos AS-REQ (4768) for an account that does not require
+  pre-authentication (PreAuthType 0). Such accounts can be AS-REP roasted to
+  crack their password offline.
+references:
+  - https://attack.mitre.org/techniques/T1558/004/
+author: Joao Guilherme (joao-guilherm-dev)
+date: 2026-12-13
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4768
+    PreAuthType: '0'
+  filter_machine:
+    TargetUserName|endswith: '$'
+  condition: selection and not filter_machine
+falsepositives:
+  - Legacy accounts intentionally configured without pre-authentication.
+level: high
+tags:
+  - attack.credential_access
+  - attack.t1558.004

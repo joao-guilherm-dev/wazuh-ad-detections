@@ -1,0 +1,30 @@
+title: DCSync - Directory Replication Rights Used by Non-DC
+id: 7b3a1e42-0c21-4a4e-9c11-0d9a7b1c0003
+status: experimental
+description: >
+  Detects use of directory replication access rights (4662) with the
+  DS-Replication-Get-Changes control access GUIDs by an account that is not a
+  domain controller. This is the DCSync technique used to pull password hashes.
+references:
+  - https://attack.mitre.org/techniques/T1003/006/
+author: Joao Guilherme (joao-guilherm-dev)
+date: 2026-12-13
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4662
+    Properties|contains:
+      - '1131f6aa-9c07-11d1-f79f-00c04fc2dcd2'
+      - '1131f6ad-9c07-11d1-f79f-00c04fc2dcd2'
+      - '89e95b76-444d-4c62-991a-0facbeda640c'
+  filter_machine:
+    SubjectUserName|endswith: '$'
+  condition: selection and not filter_machine
+falsepositives:
+  - Azure AD Connect / MSOL sync accounts (add them to a filter list).
+level: critical
+tags:
+  - attack.credential_access
+  - attack.t1003.006
