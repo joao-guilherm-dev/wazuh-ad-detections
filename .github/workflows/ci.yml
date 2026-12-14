@@ -44,6 +44,17 @@ jobs:
         run: |
           cp rules/wazuh/local_rules.xml /var/ossec/etc/rules/local_rules.xml
           chown wazuh:wazuh /var/ossec/etc/rules/local_rules.xml
+      - name: Let wazuh-logtest decode Windows eventchannel events
+        run: |
+          # wazuh-logtest cannot feed events through the eventchannel decoder: it decodes
+          # the agent's JSON with the generic "json" decoder, so the Windows base rule
+          # 60000 (decoded_as windows_eventchannel) never matches and no Windows rule can
+          # fire. Wazuh's documented workaround is to point rule 60000 at "json" while
+          # testing. Safe here: this container is thrown away after the job.
+          RULE_FILE=$(grep -l '<rule id="60000"' /var/ossec/ruleset/rules/*.xml)
+          sed -i '/<rule id="60000"/,/<\/rule>/ s|<decoded_as>windows_eventchannel</decoded_as>|<decoded_as>json</decoded_as>|' "$RULE_FILE"
+          grep -A3 '<rule id="60000"' "$RULE_FILE"
+          grep -A3 '<rule id="60000"' "$RULE_FILE" | grep -q '<decoded_as>json</decoded_as>'
       - name: Validate rules (wazuh-analysisd -t)
         run: /var/ossec/bin/wazuh-analysisd -t
       - name: Start Wazuh analysis engine
