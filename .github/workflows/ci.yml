@@ -32,19 +32,34 @@ jobs:
       image: wazuh/wazuh-manager:4.14.9
     steps:
       - uses: actions/checkout@v4
+      - name: Prepare Wazuh files (what the image entrypoint normally does)
+        run: |
+          # GitHub Actions starts job containers without the image's /init entrypoint.
+          # The image keeps some files (internal_options.conf, integrations, active-response)
+          # in /var/ossec/data_tmp/exclusion and /init copies them back on first start
+          # (apply_exclusion_data in wazuh-docker's 0-wazuh-init). Do the same here.
+          cp -a /var/ossec/data_tmp/exclusion/var/ossec/. /var/ossec/
+          test -f /var/ossec/etc/internal_options.conf
       - name: Install custom rules
         run: |
           cp rules/wazuh/local_rules.xml /var/ossec/etc/rules/local_rules.xml
           chown wazuh:wazuh /var/ossec/etc/rules/local_rules.xml
+      - name: Validate rules (wazuh-analysisd -t)
+        run: /var/ossec/bin/wazuh-analysisd -t
       - name: Start Wazuh analysis engine
         run: |
-          /var/ossec/bin/wazuh-control start
+          # wazuh-logtest only needs the analysis engine, not the full manager.
+          /var/ossec/bin/wazuh-db
+          /var/ossec/bin/wazuh-analysisd
           for i in $(seq 1 30); do
-            if /var/ossec/bin/wazuh-control status | grep -q "wazuh-analysisd is running"; then
-              echo "analysisd is up"; break
+            if [ -S /var/ossec/queue/sockets/logtest ]; then
+              echo "wazuh-analysisd is up (logtest socket open)"
+              exit 0
             fi
             sleep 2
           done
-          /var/ossec/bin/wazuh-control status
+          echo "wazuh-analysisd did not open the logtest socket:"
+          tail -n 50 /var/ossec/logs/ossec.log
+          exit 1
       - name: Run wazuh-logtest against every sample
         run: /var/ossec/framework/python/bin/python3 tests/run_logtest.py
