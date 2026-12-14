@@ -13,6 +13,12 @@ SYSTEM_FIELDS = {
     "ProviderName": "providerName",
 }
 
+# The Wazuh agent always sends severityValue. Wazuh's base rules depend on it
+# (e.g. 61600, which puts Sysmon events in the "sysmon" group, needs INFORMATION).
+DEFAULT_SEVERITY = {
+    "Security": "AUDIT_SUCCESS",
+}
+
 DEFAULT_PROVIDER = {
     "Security": "Microsoft-Windows-Security-Auditing",
     "Microsoft-Windows-Sysmon/Operational": "Microsoft-Windows-Sysmon",
@@ -35,6 +41,7 @@ def to_eventchannel(event: Dict[str, Any]) -> str:
             eventdata[_lcfirst(key)] = value
     channel = system.get("channel", "Security")
     system.setdefault("providerName", DEFAULT_PROVIDER.get(channel, "Manual"))
+    system.setdefault("severityValue", DEFAULT_SEVERITY.get(channel, "INFORMATION"))
     doc = {"win": {"system": system, "eventdata": eventdata}}
     return json.dumps(doc, separators=(",", ":"))
 
